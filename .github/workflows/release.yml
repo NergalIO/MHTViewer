@@ -1,0 +1,63 @@
+name: Create Release
+
+on:
+  push:
+    tags:
+      - 'v*'  # Триггер при создании тега вида v1.0.0, v1.0.1 и т.д.
+  workflow_dispatch:  # Позволяет запускать вручную
+
+jobs:
+  build:
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+    
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install pyinstaller
+    
+    - name: Build executable with PyInstaller
+      shell: cmd
+      run: |
+        pyinstaller --name=MHTViewer --onefile --windowed --add-data "app;app" --add-data "core;core" --add-data "ui;ui" --add-data "image;image" --add-data "parsers;parsers" --add-data "utils;utils" --hidden-import=tkinter --hidden-import=PIL --hidden-import=PIL._tkinter_finder --hidden-import=bs4 --hidden-import=beautifulsoup4 main.py
+    
+    - name: Verify executable exists
+      shell: pwsh
+      run: |
+        if (-not (Test-Path "dist\MHTViewer.exe")) {
+          Write-Error "Executable file not found!"
+          exit 1
+        }
+        Write-Host "Executable file found: dist\MHTViewer.exe"
+        Get-Item "dist\MHTViewer.exe" | Select-Object Name, Length, LastWriteTime
+    
+    - name: Get version from tag
+      id: get_version
+      shell: pwsh
+      run: |
+        if ($env:GITHUB_REF -match 'refs/tags/(.+)') {
+          $version = $matches[1]
+          Write-Output "VERSION=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+        } else {
+          $version = "dev-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+          Write-Output "VERSION=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+        }
+    
+    - name: Create Release
+      uses: softprops/action-gh-release@v1
+      with:
+        files: dist/MHTViewer.exe
+        name: Release ${{ steps.get_version.outputs.VERSION }}
+        draft: false
+        prerelease: false
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
