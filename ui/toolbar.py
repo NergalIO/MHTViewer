@@ -5,6 +5,8 @@ import tkinter as tk
 from tkinter import ttk
 from typing import Callable, Optional
 
+from utils.theme_manager import ThemeColors
+
 
 class Toolbar:
     """Application toolbar"""
@@ -87,10 +89,12 @@ class Toolbar:
         self._status_lbl = ttk.Label(
             status_frame, 
             text="Файл не загружен",
-            font=("Segoe UI", 9),
-            foreground="#7F8C8D"
+            font=("Segoe UI", 9)
         )
         self._status_lbl.pack(side=tk.RIGHT)
+        
+        # Store colors reference
+        self._colors: Optional[ThemeColors] = None
 
     def set_navigation_enabled(self, enabled: bool):
         """Enable or disable navigation buttons"""
@@ -104,6 +108,12 @@ class Toolbar:
         """Update status label text"""
         if self._status_lbl:
             self._status_lbl.config(text=text)
+    
+    def update_theme(self, colors: ThemeColors):
+        """Update theme colors"""
+        self._colors = colors
+        if self._status_lbl:
+            self._status_lbl.config(foreground=colors.fg_secondary)
 
     @property
     def frame(self) -> Optional[ttk.Frame]:

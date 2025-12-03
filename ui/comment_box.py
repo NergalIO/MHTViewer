@@ -5,6 +5,8 @@ import tkinter as tk
 from tkinter.scrolledtext import ScrolledText
 from typing import Optional
 
+from utils.theme_manager import ThemeColors
+
 
 class CommentBox:
     """Comment display widget"""
@@ -25,8 +27,7 @@ class CommentBox:
         self._label = ttk.Label(
             label_frame,
             text="Комментарий:",
-            font=("Segoe UI", 11, "bold"),
-            foreground="#2C3E50"
+            font=("Segoe UI", 11, "bold")
         )
         self._label.pack(anchor=tk.W)
 
@@ -52,6 +53,9 @@ class CommentBox:
         )
         self._text_widget.pack(fill=tk.BOTH, expand=False)
         self._text_widget.config(state=tk.DISABLED)
+        
+        # Store colors reference
+        self._colors: Optional[ThemeColors] = None
 
     def set_text(self, text: str):
         """
@@ -67,4 +71,18 @@ class CommentBox:
         self._text_widget.delete("1.0", tk.END)
         self._text_widget.insert(tk.END, text or "Комментарий отсутствует.")
         self._text_widget.config(state=tk.DISABLED)
+    
+    def update_theme(self, colors: ThemeColors):
+        """Update theme colors"""
+        self._colors = colors
+        if self._label:
+            self._label.config(foreground=colors.fg_primary)
+        if self._text_widget:
+            self._text_widget.config(
+                bg=colors.bg_tertiary,
+                fg=colors.fg_primary,
+                highlightbackground=colors.border,
+                highlightcolor=colors.border_focus,
+                insertbackground=colors.accent
+            )
 
