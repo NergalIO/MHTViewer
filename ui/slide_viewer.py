@@ -2,10 +2,13 @@
 Slide viewer component with zoom and pan support
 """
 import tkinter as tk
-from typing import Optional
+from typing import Optional, TYPE_CHECKING
 
 from image.image_handler import ImageHandler
 from image.zoom_controller import ZoomController
+
+if TYPE_CHECKING:
+    from PIL import Image
 
 
 class SlideViewer:
@@ -29,20 +32,32 @@ class SlideViewer:
         """
         from tkinter import ttk
         
+        # Modern title label with better styling
+        title_frame = ttk.Frame(self._parent)
+        title_frame.pack(anchor=tk.W, fill=tk.X, pady=(0, 10))
+        
         self._title_label = ttk.Label(
-            self._parent, 
+            title_frame, 
             text="Слайд", 
-            font=("Arial", 14, "bold")
+            font=("Segoe UI", 13, "bold"),
+            foreground="#2C3E50"
         )
         self._title_label.pack(anchor=tk.W)
 
+        # Modern canvas with rounded appearance
+        canvas_frame = ttk.Frame(self._parent, relief="flat")
+        canvas_frame.pack(fill=tk.BOTH, expand=True, pady=(0, 15))
+        
         self._canvas = tk.Canvas(
-            self._parent,
-            bg="white",
-            highlightthickness=1,
-            relief=tk.SUNKEN
+            canvas_frame,
+            bg="#FFFFFF",
+            highlightthickness=2,
+            highlightbackground="#E0E0E0",
+            highlightcolor="#3498DB",
+            relief=tk.FLAT,
+            cursor="crosshair"
         )
-        self._canvas.pack(fill=tk.BOTH, expand=True, pady=(0, 10))
+        self._canvas.pack(fill=tk.BOTH, expand=True, padx=1, pady=1)
 
         # Bind events
         self._canvas.bind("<ButtonPress-1>", self._on_pan_start)
@@ -84,10 +99,14 @@ class SlideViewer:
         self._zoom_controller.reset()
         self._canvas.delete("all")
         preview = text[:500] or "Нет изображения."
+        
+        # Modern text display with better formatting
         self._canvas.create_text(
-            10, 10,
+            20, 20,
             anchor="nw",
-            fill="black",
+            fill="#2C3E50",
+            font=("Segoe UI", 11),
+            width=self._canvas.winfo_width() - 40 if self._canvas.winfo_width() > 1 else 500,
             text=preview
         )
 
@@ -99,10 +118,13 @@ class SlideViewer:
     def _show_error(self, message: str):
         """Show error message on canvas"""
         self._canvas.delete("all")
+        # Modern error message styling
         self._canvas.create_text(
-            10, 10,
+            20, 20,
             anchor="nw",
-            fill="red",
+            fill="#E74C3C",
+            font=("Segoe UI", 11),
+            width=self._canvas.winfo_width() - 40 if self._canvas.winfo_width() > 1 else 500,
             text=message
         )
 

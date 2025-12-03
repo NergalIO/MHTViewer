@@ -22,6 +22,9 @@ class MHTViewerApp:
         self._root = root
         self._root.title("MHT Viewer")
         
+        # Configure modern theme
+        self._setup_theme()
+        
         self._parser = MHTParser()
         self._slide_manager = SlideManager()
         
@@ -32,6 +35,73 @@ class MHTViewerApp:
         self._comment_box: Optional[CommentBox] = None
         
         self._build_ui()
+    
+    def _setup_theme(self):
+        """Setup modern theme and styling"""
+        style = ttk.Style()
+        
+        # Use a modern theme (clam is more customizable)
+        style.theme_use("clam")
+        
+        # Modern color scheme
+        bg_color = "#F5F5F5"  # Light gray background
+        fg_color = "#2C3E50"  # Dark blue-gray text
+        accent_color = "#3498DB"  # Modern blue
+        hover_color = "#2980B9"  # Darker blue for hover
+        border_color = "#BDC3C7"  # Light gray border
+        
+        # Configure root window
+        self._root.configure(bg=bg_color)
+        self._root.geometry("1200x800")  # Set default size
+        
+        # Configure ttk styles
+        style.configure("TFrame", background=bg_color)
+        style.configure("TLabel", background=bg_color, foreground=fg_color, font=("Segoe UI", 10))
+        
+        # Standard button style
+        style.configure("TButton", 
+                       font=("Segoe UI", 10),
+                       padding=(12, 8),
+                       relief="flat",
+                       borderwidth=0,
+                       cursor="hand2")
+        style.map("TButton",
+                 background=[("active", hover_color), ("!disabled", accent_color)],
+                 foreground=[("active", "white"), ("!disabled", "white")],
+                 relief=[("pressed", "sunken")])
+        
+        # Accent button style (for primary actions)
+        style.configure("Accent.TButton",
+                       font=("Segoe UI", 10, "bold"),
+                       padding=(16, 10),
+                       relief="flat",
+                       borderwidth=0,
+                       cursor="hand2")
+        style.map("Accent.TButton",
+                 background=[("active", hover_color), ("!disabled", accent_color)],
+                 foreground=[("active", "white"), ("!disabled", "white")],
+                 relief=[("pressed", "sunken")])
+        
+        # Configure disabled button style
+        style.map("TButton",
+                 background=[("disabled", "#E0E0E0")],
+                 foreground=[("disabled", "#9E9E9E")],
+                 cursor=[("disabled", "arrow")])
+        style.map("Accent.TButton",
+                 background=[("disabled", "#E0E0E0")],
+                 foreground=[("disabled", "#9E9E9E")],
+                 cursor=[("disabled", "arrow")])
+        
+        # Configure entry and text widgets
+        style.configure("TEntry", 
+                       fieldbackground="white",
+                       borderwidth=1,
+                       relief="solid",
+                       padding=5)
+        style.configure("TText", 
+                       fieldbackground="white",
+                       borderwidth=1,
+                       relief="solid")
 
     def _build_ui(self):
         """Build user interface"""
@@ -47,8 +117,8 @@ class MHTViewerApp:
             next_callback=self._next_slide
         )
 
-        # Content area
-        content = ttk.Frame(self._root, padding=10)
+        # Content area with modern padding
+        content = ttk.Frame(self._root, padding=15)
         content.pack(fill=tk.BOTH, expand=True)
 
         # Slide viewer

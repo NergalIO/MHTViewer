@@ -22,16 +22,37 @@ class MenuBar:
             quit_callback: Callback for quit action (defaults to root.quit)
         """
         self._open_callback = open_callback
-        self._menu_bar = tk.Menu(self._root)
+        self._menu_bar = tk.Menu(self._root, tearoff=0, font=("Segoe UI", 9))
         
-        file_menu = tk.Menu(self._menu_bar, tearoff=0)
-        file_menu.add_command(label="Открыть...", command=open_callback)
+        # Configure menu colors
+        self._menu_bar.configure(
+            bg="#FFFFFF",
+            fg="#2C3E50",
+            activebackground="#3498DB",
+            activeforeground="white",
+            selectcolor="#3498DB"
+        )
+        
+        file_menu = tk.Menu(self._menu_bar, tearoff=0, font=("Segoe UI", 9))
+        file_menu.configure(
+            bg="#FFFFFF",
+            fg="#2C3E50",
+            activebackground="#3498DB",
+            activeforeground="white",
+            selectcolor="#3498DB"
+        )
+        file_menu.add_command(label="Открыть...", command=open_callback, accelerator="Ctrl+O")
         file_menu.add_separator()
         file_menu.add_command(
             label="Выход", 
-            command=quit_callback if quit_callback else self._root.quit
+            command=quit_callback if quit_callback else self._root.quit,
+            accelerator="Ctrl+Q"
         )
         self._menu_bar.add_cascade(label="Файл", menu=file_menu)
+        
+        # Add keyboard shortcuts
+        self._root.bind("<Control-o>", lambda e: open_callback())
+        self._root.bind("<Control-q>", lambda e: (quit_callback if quit_callback else self._root.quit)())
         
         self._root.config(menu=self._menu_bar)
 

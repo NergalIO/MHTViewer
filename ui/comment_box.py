@@ -18,17 +18,37 @@ class CommentBox:
         """Build comment box UI"""
         from tkinter import ttk
         
+        # Modern label styling
+        label_frame = ttk.Frame(self._parent)
+        label_frame.pack(anchor=tk.W, fill=tk.X, pady=(0, 8))
+        
         self._label = ttk.Label(
-            self._parent,
+            label_frame,
             text="Комментарий:",
-            font=("Arial", 12, "bold")
+            font=("Segoe UI", 11, "bold"),
+            foreground="#2C3E50"
         )
         self._label.pack(anchor=tk.W)
 
+        # Modern text widget with better styling
+        text_frame = ttk.Frame(self._parent)
+        text_frame.pack(fill=tk.BOTH, expand=False)
+        
         self._text_widget = ScrolledText(
-            self._parent,
+            text_frame,
             wrap=tk.WORD,
-            height=8
+            height=8,
+            font=("Segoe UI", 10),
+            bg="#FFFFFF",
+            fg="#2C3E50",
+            relief=tk.FLAT,
+            borderwidth=2,
+            highlightthickness=2,
+            highlightbackground="#E0E0E0",
+            highlightcolor="#3498DB",
+            padx=10,
+            pady=10,
+            insertbackground="#3498DB"
         )
         self._text_widget.pack(fill=tk.BOTH, expand=False)
         self._text_widget.config(state=tk.DISABLED)

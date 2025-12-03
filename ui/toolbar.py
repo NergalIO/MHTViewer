@@ -31,33 +31,65 @@ class Toolbar:
             prev_callback: Callback for previous button
             next_callback: Callback for next button
         """
-        self._frame = ttk.Frame(self._parent, padding=5)
-        self._frame.pack(side=tk.TOP, fill=tk.X)
+        # Modern toolbar with subtle border
+        style = ttk.Style()
+        style.configure("Toolbar.TFrame", 
+                       background="#FFFFFF",
+                       relief="flat",
+                       borderwidth=0)
+        
+        self._frame = ttk.Frame(self._parent, padding=12, style="Toolbar.TFrame")
+        self._frame.pack(side=tk.TOP, fill=tk.X, padx=0, pady=0)
+        
+        # Add subtle bottom border using a separator
+        separator = ttk.Separator(self._parent, orient=tk.HORIZONTAL)
+        separator.pack(side=tk.TOP, fill=tk.X, padx=0, pady=0)
 
+        # Button container
+        button_frame = ttk.Frame(self._frame)
+        button_frame.pack(side=tk.LEFT)
+
+        # Modern open button with icon-like styling
         self._open_btn = ttk.Button(
-            self._frame, 
-            text="Открыть файл", 
-            command=open_callback
+            button_frame, 
+            text="📁 Открыть файл", 
+            command=open_callback,
+            style="Accent.TButton"
         )
-        self._open_btn.pack(side=tk.LEFT, padx=(0, 10))
+        self._open_btn.pack(side=tk.LEFT, padx=(0, 8))
 
+        # Navigation buttons with modern styling
+        nav_frame = ttk.Frame(button_frame)
+        nav_frame.pack(side=tk.LEFT, padx=(8, 0))
+        
         self._prev_btn = ttk.Button(
-            self._frame,
-            text="⟵ Назад",
+            nav_frame,
+            text="◀ Назад",
             command=prev_callback,
-            state=tk.DISABLED
+            state=tk.DISABLED,
+            width=12
         )
-        self._prev_btn.pack(side=tk.LEFT)
+        self._prev_btn.pack(side=tk.LEFT, padx=(0, 4))
 
         self._next_btn = ttk.Button(
-            self._frame,
-            text="Вперёд ⟶",
+            nav_frame,
+            text="Вперёд ▶",
             command=next_callback,
-            state=tk.DISABLED
+            state=tk.DISABLED,
+            width=12
         )
-        self._next_btn.pack(side=tk.LEFT, padx=(10, 0))
+        self._next_btn.pack(side=tk.LEFT)
 
-        self._status_lbl = ttk.Label(self._frame, text="Файл не загружен")
+        # Modern status label with better styling
+        status_frame = ttk.Frame(self._frame)
+        status_frame.pack(side=tk.RIGHT, padx=(0, 8))
+        
+        self._status_lbl = ttk.Label(
+            status_frame, 
+            text="Файл не загружен",
+            font=("Segoe UI", 9),
+            foreground="#7F8C8D"
+        )
         self._status_lbl.pack(side=tk.RIGHT)
 
     def set_navigation_enabled(self, enabled: bool):
